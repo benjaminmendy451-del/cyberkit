@@ -1,6 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from datetime import timedelta
+
 from django.db.models import Count
+from django.db.models.functions import TruncDate
+from django.utils import timezone
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -9,10 +13,32 @@ from .forms import EvidenceUploadForm, PasswordForm, VerifyForm
 from .models import Evidence, PasswordCheck
 
 
+def _pct(n, top):
+    return round(100 * n / top) if top else 0
+
+
 @login_required
 def dashboard(request):
     ev = Evidence.objects.all()
     checks = PasswordCheck.objects.filter(user=request.user)
+
+    # Evidence added per day, last 7 days
+    today = timezone.localdate()
+    days = [today - timedelta(days=i) for i in range(6, -1, -1)]
+    per_day = {r["d"]: r["n"] for r in ev.filter(created__date__gte=days[0])
+               .annotate(d=TruncDate("created")).values("d").annotate(n=Count("id"))}
+    day_counts = [per_day.get(d, 0) for d in days]
+    top = max(day_counts + [1])
+    evidence_chart = [{"label": d.strftime("%a"), "n": n, "pct": _pct(n, top)}
+                      for d, n in zip(days, day_counts)]
+
+    # Password strength distribution
+    names = ["Very weak", "Weak", "Fair", "Strong", "Very strong"]
+    dist = {r["score"]: r["n"] for r in checks.values("score").annotate(n=Count("id"))}
+    top2 = max(list(dist.values()) + [1])
+    strength_chart = [{"label": names[i], "n": dist.get(i, 0), "pct": _pct(dist.get(i, 0), top2), "score": i}
+                      for i in range(5)]
+
     return render(request, "toolkit/dashboard.html", {
         "evidence_count": ev.count(),
         "flagged_count": ev.filter(extension_mismatch=True).count() + ev.filter(high_entropy=True, extension_mismatch=False).count(),
@@ -22,6 +48,8 @@ def dashboard(request):
         "weak_count": checks.filter(score__lte=1).count(),
         "breached_count": checks.filter(breach_count__gt=0).count(),
         "recent_checks": checks[:5],
+        "evidence_chart": evidence_chart,
+        "strength_chart": strength_chart,
     })
 
 

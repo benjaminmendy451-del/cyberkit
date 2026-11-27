@@ -1,18 +1,29 @@
 {% extends "toolkit/base.html" %}{% block content %}
-<h1>Dashboard</h1>
+<div class="top"><div><h1>Dashboard</h1><div class="mute">Overview of your forensic and password work</div></div></div>
+
 <div class="grid">
-<div class="card"><div class="mute">Evidence items</div><div class="big">{{ evidence_count }}</div></div>
-<div class="card"><div class="mute">Flagged files</div><div class="big {% if flagged_count %}warn{% endif %}">{{ flagged_count }}</div></div>
-<div class="card"><div class="mute">Passwords checked</div><div class="big">{{ check_count }}</div></div>
-<div class="card"><div class="mute">Weak passwords</div><div class="big {% if weak_count %}bad{% endif %}">{{ weak_count }}</div></div>
-<div class="card"><div class="mute">Found in breaches</div><div class="big {% if breached_count %}bad{% endif %}">{{ breached_count }}</div></div>
+ <div class="card stat"><div class="ico c"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div><div class="mute">Evidence items</div><div class="big">{{ evidence_count }}</div></div></div>
+ <div class="card stat"><div class="ico w"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"/></svg></div><div><div class="mute">Flagged files</div><div class="big {% if flagged_count %}warn{% endif %}">{{ flagged_count }}</div></div></div>
+ <div class="card stat"><div class="ico g"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div><div class="mute">Passwords checked</div><div class="big">{{ check_count }}</div></div></div>
+ <div class="card stat"><div class="ico r"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg></div><div><div class="mute">Weak passwords</div><div class="big {% if weak_count %}bad{% endif %}">{{ weak_count }}</div></div></div>
+ <div class="card stat"><div class="ico r"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M12 8v5M12 16h.01"/></svg></div><div><div class="mute">Found in breaches</div><div class="big {% if breached_count %}bad{% endif %}">{{ breached_count }}</div></div></div>
 </div>
-<div class="grid">
-<div class="card"><h3>Recent evidence</h3>
-{% for e in recent %}<p><a style="color:var(--accent)" href="{% url 'evidence_detail' e.pk %}">{{ e.case_id }}: {{ e.filename }}</a>
-{% if e.flags %}<span class="warn"> flagged</span>{% endif %}</p>{% empty %}<p class="mute">None yet.</p>{% endfor %}</div>
-<div class="card"><h3>Busiest cases</h3>
-{% for c in cases %}<p>{{ c.case_id }} <span class="mute">({{ c.n }} items)</span></p>{% empty %}<p class="mute">None yet.</p>{% endfor %}</div>
-<div class="card"><h3>Recent password checks</h3>
-{% for c in recent_checks %}<p>{{ c.label }} <span class="mute">({{ c.length }} chars){% if c.breach_count %} · breached{% endif %}</span></p>{% empty %}<p class="mute">None yet.</p>{% endfor %}</div>
-</div>{% endblock %}
+
+<div class="grid two">
+ <div class="card"><h3 style="margin-top:0">Evidence added (last 7 days)</h3>
+  {% if evidence_count %}<div class="chart">{% for d in evidence_chart %}<div><b>{{ d.n }}</b><i style="height:{{ d.pct }}%"></i>{{ d.label }}</div>{% endfor %}</div>
+  {% else %}<div class="empty">No evidence yet. Add your first file.</div>{% endif %}</div>
+ <div class="card"><h3 style="margin-top:0">Password strength</h3>
+  {% if check_count %}<div class="chart">{% for s in strength_chart %}<div><b>{{ s.n }}</b><i style="height:{{ s.pct }}%;background:{% if s.score < 2 %}var(--bad){% elif s.score == 2 %}var(--warn){% else %}var(--ok){% endif %}"></i>{{ s.label }}</div>{% endfor %}</div>
+  {% else %}<div class="empty">No checks yet. Try the password checker.</div>{% endif %}</div>
+</div>
+
+<div class="grid two">
+ <div class="card"><h3 style="margin-top:0">Recent evidence</h3>
+ {% for e in recent %}<p><a href="{% url 'evidence_detail' e.pk %}">{{ e.case_id }}: {{ e.filename }}</a>{% if e.flags %} <span class="warn">flagged</span>{% endif %}</p>{% empty %}<p class="mute">None yet.</p>{% endfor %}</div>
+ <div class="card"><h3 style="margin-top:0">Busiest cases</h3>
+ {% for c in cases %}<p>{{ c.case_id }} <span class="mute">({{ c.n }} items)</span></p>{% empty %}<p class="mute">None yet.</p>{% endfor %}</div>
+ <div class="card"><h3 style="margin-top:0">Recent password checks</h3>
+ {% for c in recent_checks %}<p>{{ c.label }} <span class="mute">({{ c.length }} chars){% if c.breach_count %} · breached{% endif %}</span></p>{% empty %}<p class="mute">None yet.</p>{% endfor %}</div>
+</div>
+{% endblock %}

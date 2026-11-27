@@ -1,6 +1,6 @@
 {% extends "toolkit/base.html" %}{% block content %}
 <h1>Evidence</h1><div class="card"><table>
 <tr><th>Case</th><th>File</th><th>Type</th><th>Examiner</th><th>Flags</th></tr>
-{% for e in items %}<tr><td>{{ e.case_id }}</td><td><a style="color:var(--accent)" href="{% url 'evidence_detail' e.pk %}">{{ e.filename }}</a></td>
+{% for e in items %}<tr><td>{{ e.case_id }}</td><td><a href="{% url 'evidence_detail' e.pk %}">{{ e.filename }}</a></td>
 <td>{{ e.file_type }}</td><td>{{ e.examiner.username }}</td><td class="warn">{{ e.flags|length }}</td></tr>
 {% empty %}<tr><td colspan="5" class="mute">No evidence yet.</td></tr>{% endfor %}</table></div>{% endblock %}
