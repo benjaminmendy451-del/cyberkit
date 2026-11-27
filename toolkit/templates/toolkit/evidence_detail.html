@@ -1,0 +1,17 @@
+{% extends "toolkit/base.html" %}{% block content %}
+<h1>{{ item.filename }}</h1>
+<div class="card"><table>
+<tr><th>Case</th><td>{{ item.case_id }}</td></tr><tr><th>Size</th><td>{{ item.size }} bytes</td></tr>
+<tr><th>Real type</th><td>{{ item.file_type }}</td></tr>
+<tr><th>MD5</th><td><code>{{ item.md5 }}</code></td></tr><tr><th>SHA-1</th><td><code>{{ item.sha1 }}</code></td></tr>
+<tr><th>SHA-256</th><td><code>{{ item.sha256 }}</code></td></tr>
+<tr><th>Entropy</th><td>{{ item.entropy }} / 8</td></tr>
+<tr><th>Examiner</th><td>{{ item.examiner.username }}, {{ item.created }}</td></tr>
+<tr><th>Flags</th><td>{% for f in item.flags %}<div class="warn">⚠ {{ f }}</div>{% empty %}<span class="ok">None</span>{% endfor %}</td></tr>
+</table><p><a class="btn" href="{% url 'evidence_report' item.pk %}">Download report</a></p></div>
+<div class="card"><h3>Verify integrity</h3><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ verify_form.as_p }}<button>Verify</button></form></div>
+<div class="card"><h3>Chain of custody
+<span class="{% if chain_ok %}ok{% else %}bad{% endif %}">{% if chain_ok %}· log intact{% else %}· LOG TAMPERED{% endif %}</span></h3>
+<table><tr><th>Time</th><th>Who</th><th>Action</th><th>Note</th></tr>
+{% for e in item.custody.all %}<tr><td>{{ e.timestamp|date:"Y-m-d H:i:s" }}</td><td>{{ e.actor.username }}</td><td>{{ e.action }}</td><td>{{ e.note }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

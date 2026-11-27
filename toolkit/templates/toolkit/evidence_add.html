@@ -1,0 +1,4 @@
+{% extends "toolkit/base.html" %}{% block content %}
+<h1>Add evidence</h1><div class="card">
+<p class="mute">The file is analysed in memory and not stored. Only its hashes and facts are kept.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button>Analyse</button></form></div>{% endblock %}

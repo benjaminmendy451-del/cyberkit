@@ -1,0 +1,18 @@
+{% extends "toolkit/base.html" %}{% block content %}
+<h1>Dashboard</h1>
+<div class="grid">
+<div class="card"><div class="mute">Evidence items</div><div class="big">{{ evidence_count }}</div></div>
+<div class="card"><div class="mute">Flagged files</div><div class="big {% if flagged_count %}warn{% endif %}">{{ flagged_count }}</div></div>
+<div class="card"><div class="mute">Passwords checked</div><div class="big">{{ check_count }}</div></div>
+<div class="card"><div class="mute">Weak passwords</div><div class="big {% if weak_count %}bad{% endif %}">{{ weak_count }}</div></div>
+<div class="card"><div class="mute">Found in breaches</div><div class="big {% if breached_count %}bad{% endif %}">{{ breached_count }}</div></div>
+</div>
+<div class="grid">
+<div class="card"><h3>Recent evidence</h3>
+{% for e in recent %}<p><a style="color:var(--accent)" href="{% url 'evidence_detail' e.pk %}">{{ e.case_id }}: {{ e.filename }}</a>
+{% if e.flags %}<span class="warn"> flagged</span>{% endif %}</p>{% empty %}<p class="mute">None yet.</p>{% endfor %}</div>
+<div class="card"><h3>Busiest cases</h3>
+{% for c in cases %}<p>{{ c.case_id }} <span class="mute">({{ c.n }} items)</span></p>{% empty %}<p class="mute">None yet.</p>{% endfor %}</div>
+<div class="card"><h3>Recent password checks</h3>
+{% for c in recent_checks %}<p>{{ c.label }} <span class="mute">({{ c.length }} chars){% if c.breach_count %} · breached{% endif %}</span></p>{% empty %}<p class="mute">None yet.</p>{% endfor %}</div>
+</div>{% endblock %}
